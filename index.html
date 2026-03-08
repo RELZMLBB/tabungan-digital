@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabungan Digital</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI, sans-serif;
+background:#0f172a;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+.app{
+width:390px;
+background:#111827;
+border-radius:20px;
+padding:20px;
+box-shadow:0 20px 40px rgba(0,0,0,0.6);
+}
+
+.title{
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+
+.subtitle{
+text-align:center;
+opacity:.7;
+margin-bottom:15px;
+}
+
+.progress{
+background:#1f2937;
+border-radius:20px;
+height:20px;
+overflow:hidden;
+margin-bottom:10px;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:#22c55e;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+font-size:14px;
+margin-bottom:15px;
+}
+
+.input{
+display:flex;
+gap:8px;
+margin-bottom:15px;
+}
+
+input{
+flex:1;
+padding:10px;
+border-radius:8px;
+border:none;
+background:#374151;
+color:white;
+}
+
+button{
+padding:10px 14px;
+border:none;
+border-radius:8px;
+background:#22c55e;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:6px;
+}
+
+.day{
+background:#1f2937;
+padding:10px 0;
+text-align:center;
+border-radius:6px;
+font-size:11px;
+cursor:pointer;
+}
+
+.day.active{
+background:#22c55e;
+}
+
+.reset{
+margin-top:15px;
+width:100%;
+background:#ef4444;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<div class="title">Tabungan Digital</div>
+<div class="subtitle">Target Rp2.000.000</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="stats">
+<span id="saved">Rp0</span>
+<span id="remain">Rp2.000.000</span>
+</div>
+
+<div class="input">
+<input type="number" id="money" placeholder="Tambah tabungan">
+<button onclick="addMoney()">Tambah</button>
+</div>
+
+<div class="grid" id="days"></div>
+
+<button class="reset" onclick="resetAll()">Reset</button>
+
+</div>
+
+<script>
+
+let target = 2000000
+let perDay = 10000
+
+let manual = localStorage.getItem("manualMoney")
+? parseInt(localStorage.getItem("manualMoney"))
+: 0
+
+let savedDays = JSON.parse(localStorage.getItem("daysSave")) || []
+
+function rupiah(n){
+return "Rp"+n.toLocaleString("id-ID")
+}
+
+function render(){
+
+let grid=document.getElementById("days")
+grid.innerHTML=""
+
+for(let i=1;i<=90;i++){
+
+let div=document.createElement("div")
+div.className="day"
+
+if(savedDays.includes(i)) div.classList.add("active")
+
+div.innerText=i
+
+div.onclick=()=>{
+
+if(savedDays.includes(i)){
+savedDays=savedDays.filter(d=>d!==i)
+}else{
+savedDays.push(i)
+}
+
+localStorage.setItem("daysSave",JSON.stringify(savedDays))
+render()
+
+}
+
+grid.appendChild(div)
+
+}
+
+let totalDays=savedDays.length*perDay
+
+let saved=manual+totalDays
+
+document.getElementById("saved").innerText=rupiah(saved)
+document.getElementById("remain").innerText=rupiah(target-saved)
+
+let percent=Math.min((saved/target)*100,100)
+
+document.getElementById("bar").style.width=percent+"%"
+
+}
+
+function addMoney(){
+
+let val=parseInt(document.getElementById("money").value)
+
+if(!val) return
+
+manual+=val
+
+localStorage.setItem("manualMoney",manual)
+
+document.getElementById("money").value=""
+
+render()
+
+}
+
+function resetAll(){
+
+if(confirm("Reset semua tabungan?")){
+
+manual=0
+savedDays=[]
+
+localStorage.removeItem("manualMoney")
+localStorage.removeItem("daysSave")
+
+render()
+
+}
+
+}
+
+render()
+
+</script>
+
+</body>
+</html>
